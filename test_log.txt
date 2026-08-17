@@ -1,0 +1,116 @@
+MEDCARE E-PRESCRIPTION AUTHENTICATION SYSTEM
+=============================================
+
+TEST CASE 1: DOCTOR
+-------------------
+
+Register:
+POST /api/v1/medical/register
+
+{
+    "username": "doctor01",
+    "password": "Doctor@123",
+    "role": "doctor"
+}
+
+Result:
+200 OK
+Doctor registered successfully.
+
+
+Login:
+POST /api/v1/medical/login
+
+{
+    "username": "doctor01",
+    "password": "Doctor@123"
+}
+
+Result:
+200 OK
+JWT received.
+Role: doctor
+Expiration: 1200 seconds
+
+
+Create Prescription:
+POST /api/v1/prescriptions
+
+Authorization:
+Bearer <DOCTOR_TOKEN>
+
+Result:
+200 OK
+Prescription created successfully.
+
+
+TEST CASE 2: PHARMACIST
+-----------------------
+
+Register:
+POST /api/v1/medical/register
+
+{
+    "username": "pharmacist01",
+    "password": "Pharma@123",
+    "role": "pharmacist"
+}
+
+Result:
+200 OK
+
+
+Login:
+POST /api/v1/medical/login
+
+{
+    "username": "pharmacist01",
+    "password": "Pharma@123"
+}
+
+Result:
+200 OK
+JWT received.
+Role: pharmacist
+
+
+Create Prescription:
+POST /api/v1/prescriptions
+
+Authorization:
+Bearer <PHARMACIST_TOKEN>
+
+Result:
+403 Forbidden
+Không đủ quyền hạn.
+
+
+View Prescription:
+GET /api/v1/prescriptions/view
+
+Authorization:
+Bearer <PHARMACIST_TOKEN>
+
+Result:
+200 OK
+Pharmacist can view prescriptions.
+
+
+TEST CASE 3: FORGED JWT
+-----------------------
+
+Original JWT:
+<VALID_TOKEN>
+
+Modified JWT:
+<VALID_TOKEN_WITH_ONE_CHARACTER_CHANGED>
+
+Request:
+GET /api/v1/prescriptions/view
+
+Authorization:
+Bearer <MODIFIED_TOKEN>
+
+Result:
+401 Unauthorized
+Invalid token.
